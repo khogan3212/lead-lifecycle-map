@@ -250,7 +250,7 @@ button.xcard:hover{box-shadow:0 0 0 2px color-mix(in srgb,var(--k) 35%,transpare
 .kempty{font-size:12px;color:var(--muted);text-align:center;padding:14px 4px;border:1px dashed var(--line);border-radius:8px}
 
 .note2{font-size:12px;color:var(--muted)}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 14px;border-radius:8px;font-size:13px;z-index:40}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 14px;border-radius:8px;font-size:13px;z-index:60}
 
 .pstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .pstat{border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:grid;gap:2px;background:var(--surface)}
@@ -262,6 +262,8 @@ button.xcard:hover{box-shadow:0 0 0 2px color-mix(in srgb,var(--k) 35%,transpare
 .pprog{display:grid;gap:8px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
 
 .modal{position:fixed;inset:0;background:rgba(10,20,18,.42);z-index:50;display:grid;place-items:center;padding:16px}
+.modal.ask{z-index:55}
+.modal.ask .mbox{max-width:460px}
 .modal .mbox{background:var(--surface);color:var(--ink);border-radius:14px;max-width:940px;width:100%;max-height:88vh;overflow:auto;padding:18px 20px;display:grid;gap:12px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
 
 .dtabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:4px}

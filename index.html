@@ -197,7 +197,7 @@
       </div>
       <div class="ws-panel" id="ws-queue" hidden>
         <div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap">
-          <p class="note2" style="margin:0;max-width:70ch">Email projects we've agreed to work on, by stage. When a new email goes live it appears on the map.</p>
+          <p class="note2" style="margin:0;max-width:70ch">Email projects we've agreed to work on, by stage. When a new email goes live it appears on the map. An optimized program is already there.</p>
           <button class="btn primary" id="qAddBtn">+ New idea</button>
         </div>
         <div class="kb-bar"><button class="btn small" id="qSync" type="button">Sync from Asana</button><span class="note2" id="qSyncMsg">Cards pushed to the linked board follow their Asana column, checked every 5 minutes while this page is open.</span></div>
@@ -231,7 +231,7 @@
     </div>
   </section>
 
-  <footer class="note foot">Northwind is an invented company and every number here is made up. <button class="btn small" id="resetData" hidden>Reset sample data</button></footer>
+  <footer class="note foot">Northwind is an invented company and every number here is made up. <button class="btn small" id="resetData" hidden>Reset sample data</button> <b id="notSaved" role="status" hidden>This browser isn't storing changes, so they will be lost when the page reloads.</b></footer>
 </div>
 
 <aside class="drawer" id="drawer" hidden aria-label="Details">
@@ -268,6 +268,21 @@
 <script src="data.js"></script>
 <script src="lib.js"></script>
 <script src="store.js"></script>
-<script src="app.js"></script>
+<script src="app/core.js"></script>
+<script src="app/diagram.js"></script>
+<script src="app/journey.js"></script>
+<script src="app/explorer.js"></script>
+<script src="app/reference.js"></script>
+<script src="app/ideas.js"></script>
+<script src="app/plays.js"></script>
+<script src="app/briefs.js"></script>
+<script src="app/prompts.js"></script>
+<script src="app/documents.js"></script>
+<script src="app/integrations.js"></script>
+<script src="app/copy.js"></script>
+<script src="app/stages.js"></script>
+<script src="app/project.js"></script>
+<script src="app/board.js"></script>
+<script src="app/start.js"></script>
 </body>
 </html>

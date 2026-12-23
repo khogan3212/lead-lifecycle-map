@@ -509,13 +509,15 @@ Use HubSpot for people who haven't bought and Customer.io for customers. If a fi
 const LIFECYCLE_FACTS = [
   "Northwind sells temperature sensors for kitchens, clinics and delivery fleets. Reps handle sites that fit; small sites buy starter kits online; installers fit sensors for their own customers.",
   "Statuses in order: New, Curious, Ready, In talks, Order placed, Customer. Side exits: Parked, Closed out, Small site.",
-  "75 points makes a contact Ready. Quote request, booked visit or loan-sensor trial 75; open house or live demo 35; pricing page or sizing calculator 18; guide download or four pages in a week 8; badge scan 3.",
+  `${APP.passLabel} makes a contact Ready. ${TIERS.map((t) => `${t.items}: ${t.pts}`).join("; ")}.`,
   "Points only build at sites that fit. A parked contact earns nothing for 45 days.",
   "A series is a fixed set of emails after one action. A trigger is one email sent by one action. A scheduled send goes to a list on a date.",
   "POINTS RULE: before a contact is Ready, the main link in every email must lead to something that earns points. Name the action and its points. Customers, installers and store buyers are exempt.",
   "Never email Closed out contacts. Never send two programs to one person on the same day.",
 ];
-const POINT_ACTIONS = "Book a site visit (75) · open house (50) · sizing calculator or pricing page (30) · guide download (12)";
+/* points as listed on the Scoring tab, so the two can't disagree */
+const pointsFor = (action) => BEHAVIORS.find(([name]) => name === action)[2];
+const POINT_ACTIONS = `Book a site visit (${pointsFor("Site visit booked")}) · open house (${pointsFor("Open house attended")}) · sizing calculator or pricing page (${pointsFor("Pricing page")}) · guide download (${pointsFor("Guide download")})`;
 
 /* ---------------- Asana and Drive (only used when those connectors are available) ----------------
    Placeholder ids. Replace them with the ids from your own workspace. */
@@ -548,7 +550,7 @@ const SPEC_PAIRING = {program_name:"App pairing series",email_type:"nurture",...
 const RECOS_FLEET = brief({consulted:"Sales",b:{
   problem:["Data: opens and clicks are both well below the benchmark","Cause: emails talk about solutions, not vans"],audience:["Who: fleets with four or more vans"],audience_filters:[{match:"include",system:"HubSpot",property:"nw_site_type",operator:"is",value:"Fleet",why:"right product line"}],
   message:["Know about a warm van before the customer does"],action:["Open the sizing calculator: 30 points"],goals:["More fleet site visits"],metrics:["Open rate at 27 percent"],measurement:["HubSpot: series report by email"],launch:["Launch: 2026-02-23"]}});
-const checklist = (n) => ["Build the audience in Customer.io: 1 filter from the brief","Build email 1 in Customer.io (subjects, preview, body, link)","Set up the trigger, timing and exclusions","Add tracking to every link","Send tests to reviewers and check them on a phone","Get final sign-off","Launch"].map((t,i)=>({t,done:i<n}));
+const checklist = (n) => ["Build the audience in Customer.io: 1 filter from the brief","Build email 1 in Customer.io (subjects, preview, body, link)","Set up the campaign: trigger, timing and exclusions","Add tracking to every link","Send tests to reviewers and check them on a phone","Get final sign-off","Launch (2026-02-16)"].map((t,i)=>({t,done:i<n}));
 const SPEC_TIPS = {program_name:"Door seal check",email_type:"nurture",...brief({b:{problem:["What happens: a worn seal looks like a broken fridge"],audience:["Who: customers with a fridge that runs warm at night"],audience_filters:[{match:"include",system:"Customer.io",property:"sensor_count",operator:"greater than",value:"0",why:"has a sensor"}],message:["Try the paper test before you call an engineer"],action:["Run the paper test"],goals:["Fewer call-outs that weren't needed"],metrics:["Half of readers run the test"],measurement:["Customer.io: link clicks"],launch:["Launch: 2026-02-16"]}})};
 const COPY_TIPS = {emails:[{step:1,send_timing:"Morning after a warm night",subject_a:"Is it the door seal?",subject_b:"Try this with a sheet of paper",preview_text:"A test that takes a minute.",body_copy:"Hi {first name},\n\nYour fridge ran warm overnight. Before you call an engineer, shut a sheet of paper in the door and pull. If it slides out, the seal is worn.\n\nNorthwind support",cta_text:"See the test",cta_link:"Door seal page",scored_action:"product action"}],destination_copy:[],notes_for_reviewers:[]};
 
@@ -571,4 +573,4 @@ const SAMPLE_STORE = {
   snapshots:{perf:buildPerf(),audience:SAMPLE_AUDIENCE},
 };
 
-if(typeof module!=="undefined") module.exports={APP,LINES,COUNTS,MAIL,DB_VIEW,MAP_SIZE,COLS,OWNERS,LANES,CORE_Y,XLANES,PATHS,NODES,NODE_MAIL_NOTES,EDGES,TRACKS,PROGRAMS,GAPS,STAGE_COLS,MATRIX,MATRIX_COUNTS,TIERS,BEHAVIORS,SIGNALS,SEGMENTS,SEGMAP,JSIZE,JCOLS,FLOWS,BANDS,JBOX,JLINES,PLAYS,FIT_DEFS,FIT_ROUTES,STATUS_COUNT,BOX_SEGMENT,SAMPLE_AUDIENCE,BENCHMARKS,WINDOWS,FLAG,PERF_TABLE,buildPerf,perfTotals,perfIssues,BRIEF_ROWS,ROLES,ASANA,SAMPLE_PEOPLE,SAMPLE_STORE};
+if(typeof module!=="undefined") module.exports={APP,LIFECYCLE_FACTS,POINT_ACTIONS,LINES,COUNTS,MAIL,DB_VIEW,MAP_SIZE,COLS,OWNERS,LANES,CORE_Y,XLANES,PATHS,NODES,NODE_MAIL_NOTES,EDGES,TRACKS,PROGRAMS,GAPS,STAGE_COLS,MATRIX,MATRIX_COUNTS,TIERS,BEHAVIORS,SIGNALS,SEGMENTS,SEGMAP,JSIZE,JCOLS,FLOWS,BANDS,JBOX,JLINES,PLAYS,FIT_DEFS,FIT_ROUTES,STATUS_COUNT,BOX_SEGMENT,SAMPLE_AUDIENCE,BENCHMARKS,WINDOWS,FLAG,PERF_TABLE,buildPerf,perfTotals,perfIssues,BRIEF_ROWS,ROLES,ASANA,SAMPLE_PEOPLE,SAMPLE_STORE};
