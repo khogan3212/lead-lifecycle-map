@@ -18,6 +18,17 @@ const CHROME = [
 const skip = !CHROME ? "Chrome not found" : typeof WebSocket === "undefined" ? "needs Node 22" : false;
 const PAGE = pathToFileURL(path.join(__dirname, "..", "index.html")).href;
 
+// Chrome's helper processes can keep writing for a moment after it exits. A leftover temporary folder is not a failure.
+const removeProfile = async (dir) => {
+  for (let i = 0; i < 20; i++) {
+    try {
+      return fs.rmSync(dir, { recursive: true, force: true });
+    } catch {
+      await new Promise((r) => setTimeout(r, 250));
+    }
+  }
+};
+
 let chrome, profile, send, listeners;
 before(async () => {
   if (skip) return;
@@ -63,7 +74,7 @@ after(async () => {
   const gone = new Promise((resolve) => chrome.on("exit", resolve));
   chrome.kill();
   await gone;
-  fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5 });
+  await removeProfile(profile);
 });
 
 /* a tab with the page open; run() evaluates in it, until() waits for something to become true */
