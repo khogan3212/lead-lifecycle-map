@@ -1,0 +1,7 @@
+{
+  "name": "lead-lifecycle",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Interactive map of a lead lifecycle, with an email planning board",
+  "scripts": { "test": "node --test" }
+}

@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lead Lifecycle Map</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Lead Lifecycle Map</h1>
+      <p>Every step from first contact to renewal, with the emails that branch off each one. Click a box for details and to highlight what it connects to.</p>
+    </div>
+    <div class="kpis" id="kpis"></div>
+  </header>
+
+  <nav class="tabs" role="tablist" id="tabs">
+    <button role="tab" data-tab="map" aria-selected="true">Lifecycle map</button>
+    <button role="tab" data-tab="align" aria-selected="false">Status alignment</button>
+    <button role="tab" data-tab="scoring" aria-selected="false">Scoring</button>
+    <button role="tab" data-tab="db" aria-selected="false">Database</button>
+    <button role="tab" data-tab="programs" aria-selected="false">Programs</button>
+    <button role="tab" data-tab="ideas" aria-selected="false">Gaps &amp; ideas <span id="ideaCountTab" class="mono"></span></button>
+    <button role="tab" data-tab="plays" aria-selected="false">Plays</button>
+    <button role="tab" data-tab="queue" aria-selected="false">Queue <span class="mono" id="qCount"></span></button>
+  </nav>
+
+  <!-- MAP -->
+  <section class="panel" id="p-map">
+    <div class="viewbar">
+      <div class="seg" role="group" aria-label="Map view">
+        <button id="vJourney" aria-pressed="true">Journey</button>
+        <button id="vExplorer" aria-pressed="false">Stage explorer</button>
+        <button id="vDiagram" aria-pressed="false">Flow diagram</button>
+      </div>
+      <div id="xCtl" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center" hidden>
+        <button class="btn" id="xPrev">← Previous stage</button>
+        <button class="btn primary" id="xNext">Next stage →</button>
+        <button class="btn" id="xAll">Show all stages</button>
+        <span class="note" id="xHint">Click a stage header to expand it.</span>
+      </div>
+    </div>
+    <div id="journeyWrap">
+      <div class="jzoom" role="group" aria-label="Map zoom"><button class="btn small" id="jzOut" aria-label="Zoom out">−</button><span class="mono" id="jzLbl" style="min-width:44px;text-align:center;font-size:12px">66%</span><button class="btn small" id="jzIn" aria-label="Zoom in">+</button><button class="btn small" id="jzFit">Fit to width</button><button class="btn small" id="jzReset">Reset</button><button class="btn small primary" id="jzFull" aria-pressed="false">Full screen</button><span style="width:10px"></span><button class="btn small" id="jzStage" aria-pressed="false">Stage view</button><button class="btn small" id="jzNone" hidden>Collapse all</button><button class="btn small" id="jzAll" hidden>Expand all</button><span class="note2" id="jzHint" hidden>Click a stage header to collapse or expand it</span></div>
+      <div class="mapbox" id="jbox"><div class="jhead-wrap"><svg id="jhead" aria-hidden="true"></svg></div><svg id="jmap" role="group" aria-label="Lead and customer journey"></svg></div>
+      <div class="jkey">
+        <div class="kc"><h4>Boxes</h4>
+          <div class="row"><svg width="34" height="18"><rect x="1" y="1" width="32" height="16" rx="4" fill="color-mix(in srgb,var(--stage) 15%,var(--surface))" stroke="var(--stage)" stroke-width="2"/></svg>Step in the journey</div>
+          <div class="row"><svg width="34" height="18"><rect x="1" y="1" width="32" height="16" rx="2" fill="none" stroke="var(--em-nur)" stroke-width="2.4" stroke-dasharray="3 3"/></svg>Series (scheduled emails)</div>
+          <div class="row"><svg width="34" height="18"><rect x="1" y="1" width="32" height="16" rx="2" fill="none" stroke="var(--em-beh)" stroke-width="2.4" stroke-dasharray="3 3"/></svg>Triggered email (sent by an action)</div>
+          <div class="row"><svg width="34" height="18"><rect x="1" y="1" width="32" height="16" rx="2" fill="none" stroke="var(--em-pro)" stroke-width="2.4" stroke-dasharray="3 3"/></svg>Scheduled send or promotion</div>
+          <div class="row"><svg width="34" height="18"><rect x="1" y="1" width="32" height="16" rx="4" fill="color-mix(in srgb,var(--risk) 15%,var(--surface))" stroke="var(--risk)" stroke-width="2"/></svg>Side exit (parked, lost, stuck)</div>
+        </div>
+        <div class="kc"><h4>Colors = product line</h4><div id="lineKey" style="display:grid;gap:6px"></div></div>
+        <div class="kc"><h4>Lines &amp; badges</h4>
+          <div class="row"><svg width="34" height="12"><path d="M2 6 H28" stroke="var(--ink)" stroke-width="2"/><path d="M26 2 L32 6 L26 10z" fill="var(--ink)"/></svg>Next step</div>
+          <div class="row"><svg width="34" height="12"><path d="M2 6 H32" stroke="var(--muted)" stroke-width="2" stroke-dasharray="2 5"/></svg>Branches off to an email</div>
+          <div class="row"><svg width="34" height="18"><rect x="1" y="3" width="32" height="12" rx="6" fill="var(--entry)"/></svg>+N plays: click to see them</div>
+          <div class="row"><svg width="34" height="18"><circle cx="17" cy="9" r="8" fill="var(--gap)"/><text x="17" y="13" text-anchor="middle" font-size="11" font-weight="800" fill="var(--surface)">!</text></svg>Below benchmark: click for the numbers</div>
+        </div>
+      </div>
+    </div>
+    <div id="explorerWrap" hidden>
+      <div class="xbox" id="xbox"><div class="xgrid" id="xgrid"></div></div>
+      <p class="note">An expanded stage shows its rules, where people go next, its programs, gaps and team ideas. <span id="snapNote"></span></p>
+    </div>
+    <div id="diagramWrap" hidden>
+      <div class="maptools">
+        <div class="legend">
+          <span><i style="border-color:var(--stage)"></i>Lifecycle stage</span>
+          <span><i style="border-color:var(--entry)"></i>Signal</span>
+          <span><i style="border-color:var(--risk)"></i>Side exit</span>
+          <span><i style="border-color:var(--play)"></i>Program running</span>
+          <span><i style="border-color:var(--gap);border-style:dashed"></i>Missing program</span>
+          <span><i style="border-color:var(--seg)"></i>Asleep segment</span>
+          <span><span class="chip c-gap">●</span> gaps found</span>
+          <span><span class="chip c-play">✎</span> team ideas</span>
+        </div>
+        <div style="display:flex;gap:6px;margin-left:auto;flex-wrap:wrap">
+          <select id="focusSel" aria-label="Highlight a path" style="width:auto"><option value="">Highlight: everything</option></select>
+          <button class="btn" id="zOut" aria-label="Zoom out">−</button>
+          <button class="btn" id="zFit">Fit</button>
+          <button class="btn" id="zIn" aria-label="Zoom in">+</button>
+        </div>
+      </div>
+      <div class="mapbox" id="mapbox"><svg id="map" role="group" aria-label="Lead lifecycle map"></svg></div>
+      <p class="note">Drag to pan. Solid arrows happen today; dashed arrows are proposed or missing. <span id="snapNote2"></span></p>
+    </div>
+  </section>
+
+  <!-- ALIGNMENT -->
+  <section class="panel" id="p-align" hidden>
+    <div class="section">
+      <h2>What each team calls the same stage</h2>
+      <p>Read down a column to see the names and rules one stage has in each system. Cells marked <span class="chip c-entry">confirm</span> are a best guess.</p>
+      <div class="tablebox"><table class="matrix" id="matrix"></table></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h3>To sort out</h3><ol id="actionList" style="margin:0;padding-left:18px"></ol></div>
+      <div class="card"><h3>Proposed statuses</h3><div id="proposedList" style="display:flex;flex-wrap:wrap;gap:6px"></div><p class="note" id="proposedNote"></p></div>
+    </div>
+  </section>
+
+  <!-- SCORING -->
+  <section class="panel" id="p-scoring" hidden>
+    <div class="grid2" style="margin-bottom:28px">
+      <div class="card"><div class="eyebrow" id="scoreEyebrow"></div><h2 id="scoreHead"></h2><div id="tiers"></div></div>
+      <div class="card">
+        <h3>Who can score</h3><dl class="kv2" id="scoreWho"></dl>
+        <h3 style="margin-top:8px">Losing points</h3><ul id="scoreDecay" style="margin:0;padding-left:18px"></ul>
+        <h3 style="margin-top:8px">What happens next</h3><p id="scoreAfter"></p>
+      </div>
+    </div>
+    <div class="section">
+      <h2>Actions and points</h2>
+      <p>Only things a person does can earn points.</p>
+      <div class="tablebox"><table id="behTable"></table></div>
+    </div>
+    <div class="section">
+      <h2>Site signals</h2>
+      <p>News about a location never earns points. It decides which audience the contacts there join.</p>
+      <div class="tablebox"><table id="sigTable"></table></div>
+    </div>
+  </section>
+
+  <!-- DATABASE -->
+  <section class="panel" id="p-db" hidden>
+    <div class="section"><h2><span id="dbTotal"></span> contacts by CRM status</h2><div class="card"><div class="bars" id="statusBars"></div></div></div>
+    <div class="section">
+      <h2>The same people in HubSpot</h2>
+      <div class="grid2">
+        <div class="card"><h3>By stage</h3><div class="bars" id="mailBars"></div></div>
+        <div class="card gap"><h3>Where the two disagree</h3><div class="bars" id="syncBars"></div><p class="note" id="syncNote"></p></div>
+      </div>
+    </div>
+    <div class="section">
+      <h2>How old the records are</h2>
+      <div class="card"><div class="bars" id="ageBars"></div><div class="split"><span><i style="background:var(--muted)"></i>Old</span><span><i style="background:var(--stage)"></i>Recent</span></div><p class="note" id="ageNote"></p></div>
+    </div>
+    <div class="section"><h2>Segments to work</h2><p>Each one has a suggested next move. Some overlap.</p><div class="grid3" id="segCards"></div></div>
+  </section>
+
+  <!-- PROGRAMS -->
+  <section class="panel" id="p-programs" hidden>
+    <div class="section">
+      <h2>What's running</h2>
+      <p>Every program and the stage it serves. "Empty" means it's switched on but has no one in it.</p>
+      <div class="filters">
+        <select id="progSys" aria-label="Filter by system"><option value="">All systems</option></select>
+        <select id="progStatus" aria-label="Filter by status"><option value="">All statuses</option></select>
+      </div>
+      <div class="tablebox"><table id="progTable"></table></div>
+    </div>
+  </section>
+
+  <!-- GAPS AND IDEAS -->
+  <section class="panel" id="p-ideas" hidden>
+    <div class="ideas-layout">
+      <div class="section">
+        <h2>Gaps found</h2>
+        <p>Each gap has starter ideas. "Add idea" puts one on the team board.</p>
+        <div class="filters"><select id="gapSev" aria-label="Filter gaps by severity"><option value="">All severities</option><option value="high">High</option><option value="med">Medium</option><option value="low">Low</option></select></div>
+        <div id="gapList" style="display:grid;gap:12px"></div>
+      </div>
+      <div class="section">
+        <h2>Team ideas</h2>
+        <p id="ideasStatus"></p>
+        <form class="add card" id="ideaForm">
+          <label class="f" for="ideaTitle">Idea<input id="ideaTitle" maxlength="140" required placeholder="e.g. Ask installers for the fridge's age"></label>
+          <div class="r">
+            <label class="f" for="ideaStage">Stage<select id="ideaStage"></select></label>
+            <label class="f" for="ideaKind">Type<select id="ideaKind"><option value="idea">Idea</option><option value="gap">Gap</option><option value="question">Question</option></select></label>
+          </div>
+          <label class="f" for="ideaNotes">Notes<textarea id="ideaNotes" maxlength="1200" placeholder="Who it's for, what starts it, how we'd know it worked"></textarea></label>
+          <input type="hidden" id="ideaGap">
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn primary" type="submit" id="ideaSubmit">Add to board</button><span class="note" id="ideaMsg"></span></div>
+        </form>
+        <div class="filters">
+          <select id="ideaFilterStage" aria-label="Filter ideas by stage"><option value="">All stages</option></select>
+          <select id="ideaFilterStatus" aria-label="Filter ideas by status"><option value="">All statuses</option></select>
+          <select id="ideaSort" aria-label="Sort ideas"><option value="votes">Most votes</option><option value="new">Newest</option></select>
+        </div>
+        <div id="ideaList" style="display:grid;gap:10px"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLAYS AND QUEUE -->
+  <section class="panel" id="p-ws" hidden>
+    <div class="ws" aria-label="Email workspace">
+      <div class="ws-tabs" role="tablist">
+        <button role="tab" data-ws="new" aria-selected="true">Add new</button>
+        <button role="tab" data-ws="opt" aria-selected="false">Optimize existing</button>
+      </div>
+      <div class="ws-panel" id="ws-queue" hidden>
+        <div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+          <p class="note2" style="margin:0;max-width:70ch">Email projects we've agreed to work on, by stage. When a new email goes live it appears on the map.</p>
+          <button class="btn primary" id="qAddBtn">+ New idea</button>
+        </div>
+        <div class="kb-bar"><button class="btn small" id="qSync" type="button">Sync from Asana</button><span class="note2" id="qSyncMsg">Cards pushed to the linked board follow their Asana column, checked every 5 minutes while this page is open.</span></div>
+        <div id="qList" class="kb"></div>
+      </div>
+      <div class="ws-panel" id="ws-new">
+        <div class="ws-split">
+          <div style="display:grid;gap:8px;min-width:0">
+            <input id="newSearch" placeholder="Search plays" aria-label="Search plays">
+            <div class="fbar"><select id="fStep" aria-label="Filter by stage"></select><select id="fType" aria-label="Filter by email type"><option value="">All email types</option><option value="nurture">Series</option><option value="behavioral">Triggered</option><option value="promo">Scheduled</option></select><select id="fBu" aria-label="Filter by product line"><option value="">All product lines</option></select></div>
+            <div class="pick" id="newList"></div>
+          </div>
+          <div style="display:grid;gap:12px;align-content:start;align-self:start;min-width:0">
+            <div style="display:flex;justify-content:flex-end;align-items:center;gap:12px;flex-wrap:wrap"><span style="font-size:13px"><b>Have your own idea?</b> <span class="note2">Answer a few questions to start its brief.</span></span><button class="btn primary" id="newOwn" type="button">+ New idea</button></div>
+            <div class="spec" id="newSpec"><div class="empty-state">Pick a play to see where it fits and start its brief.</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="ws-panel" id="ws-opt" hidden>
+        <div class="ws-split">
+          <div style="display:grid;gap:8px;min-width:0">
+            <input id="optSearch" placeholder="Search programs and emails" aria-label="Search programs">
+            <div class="fbar"><select id="oStep" aria-label="Filter by stage"></select><select id="oType" aria-label="Filter by email type"><option value="">All email types</option><option value="nurture">Series</option><option value="behavioral">Triggered</option><option value="promo">Scheduled</option></select><select id="oBu" aria-label="Filter by product line"><option value="">All product lines</option></select></div>
+            <select id="oStat" aria-label="Filter by status"><option value="">Any status</option><option value="bad">Below benchmark</option><option value="low">Low volume</option><option value="ok">On track</option></select>
+            <p class="note2" id="optAsOf" style="margin:0"></p>
+            <div class="pick" id="optList"></div>
+          </div>
+          <div class="spec" id="optDetail"><div class="empty-state">Pick a program to see each email's numbers and start an optimization brief.</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="note foot">Northwind is an invented company and every number here is made up. <button class="btn small" id="resetData" hidden>Reset sample data</button></footer>
+</div>
+
+<aside class="drawer" id="drawer" hidden aria-label="Details">
+  <header><div><div class="eyebrow" id="dEyebrow"></div><h2 id="dTitle"></h2></div><button class="btn" id="dClose" aria-label="Close details">Close</button></header>
+  <div class="body" id="dBody"></div>
+</aside>
+
+<div class="modal" id="intakeModal" role="dialog" aria-modal="true" aria-labelledby="intakeH" hidden><div class="mbox">
+  <form id="qAddForm" novalidate style="display:grid;gap:10px">
+            <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><div class="eyebrow" id="intakeEy">New idea</div><h2 id="intakeH" style="margin-top:2px">Spec questions</h2></div><button class="btn" type="button" id="qX" aria-label="Close">✕</button></div>
+            <div><p class="note2" style="margin:2px 0 0">Your answers fill in the brief. Starred fields are needed to build it.</p></div>
+            <div class="igrid">
+              <label class="f" for="qTitle">Idea name *<input id="qTitle" maxlength="140" required placeholder="e.g. Fridge warranty reminder"></label>
+              <label class="f" for="qStep">Where it branches off the journey *<select id="qStep"></select></label>
+              <label class="f" for="qType">Email type *<select id="qType"><option value="nurture">Series (scheduled)</option><option value="behavioral">Triggered (sent by an action)</option><option value="promo">Scheduled send (one-off or seasonal)</option></select></label>
+              <fieldset style="border:0;padding:0;margin:0;min-width:0"><legend style="font-size:12.5px;color:var(--muted);margin-bottom:4px">Product lines</legend><div id="qBu" style="display:flex;gap:10px;flex-wrap:wrap;font-size:13px"></div></fieldset>
+            </div>
+            <label class="f" for="qAud">Who gets it *<textarea id="qAud" maxlength="600" rows="2" placeholder="e.g. Kitchens in Curious with a fridge older than eight years"></textarea></label>
+            <label class="f" for="qTrig">What triggers it *<textarea id="qTrig" maxlength="400" rows="2" placeholder="e.g. An installer logs the fridge's age"></textarea></label>
+            <label class="f" for="qGoal">Goal: what should they do next? *<textarea id="qGoal" maxlength="400" rows="2" placeholder="e.g. Finish the sizing calculator for 30 points"></textarea></label>
+            <div class="igrid">
+              <label class="f" for="qMsg">Key message, offer and content to use<textarea id="qMsg" maxlength="800" rows="3" placeholder="Offer, pages, examples, tone"></textarea></label>
+              <label class="f" for="qCad">Number of emails and cadence<textarea id="qCad" maxlength="300" rows="3" placeholder="e.g. 3 emails: day 0, 6 and 15"></textarea></label>
+              <label class="f" for="qDelay">Time delays and waiting periods<textarea id="qDelay" maxlength="400" rows="3" placeholder="e.g. Wait until the 45-day pause is over"></textarea></label>
+              <label class="f" for="qExcl">Exclusions and overlaps<textarea id="qExcl" maxlength="400" rows="3" placeholder="e.g. Customers, anyone In talks"></textarea></label>
+              <label class="f" for="qKpi">Success metric and target<input id="qKpi" maxlength="200" placeholder="e.g. 40 calculators finished a month"></label>
+              <label class="f" for="qWhen">Target launch<input id="qWhen" type="date"></label>
+            </div>
+            <label class="f" for="qNotes">Anything else (owner, dependencies, open questions)<textarea id="qNotes" maxlength="1200" rows="2"></textarea></label>
+            <div class="mbar"><button class="btn primary" type="submit" id="qBuild">Build the spec</button><button class="btn" type="button" id="qStop" hidden>Stop</button><button class="btn" type="button" id="qSave">Save for later</button><button class="btn" type="button" id="qCancel">Cancel</button><span class="note2" id="qStat"></span></div>
+          </form>
+</div></div>
+
+<script src="data.js"></script>
+<script src="lib.js"></script>
+<script src="store.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
